@@ -4,35 +4,45 @@ import SwiftUI
 
 // MARK: - Timeline Provider
 
+
 struct Provider: TimelineProvider {
+
+    private var targetDate: Date {
+        Calendar.current.date(
+            from: DateComponents(
+                year: 2027,
+                month: 4,
+                day: 10,
+                hour: 9,
+                minute: 0
+            )
+        )!
+    }
 
     func placeholder(in context: Context) -> SimpleEntry {
         SimpleEntry(
             date: Date(),
-            targetDate: Date().addingTimeInterval(86400 * 42)
+            targetDate: targetDate
         )
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) {
+    func getSnapshot(
+        in context: Context,
+        completion: @escaping (SimpleEntry) -> Void
+    ) {
         let entry = SimpleEntry(
             date: Date(),
-            targetDate: Date().addingTimeInterval(86400 * 42)
+            targetDate: targetDate
         )
 
         completion(entry)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
-
+    func getTimeline(
+        in context: Context,
+        completion: @escaping (Timeline<SimpleEntry>) -> Void
+    ) {
         let currentDate = Date()
-
-        let targetDate = Calendar.current.date(
-            from: DateComponents(
-                year: 2027,
-                month: 1,
-                day: 1
-            )
-        )!
 
         let entry = SimpleEntry(
             date: currentDate,
@@ -40,7 +50,7 @@ struct Provider: TimelineProvider {
         )
 
         let nextUpdate = Calendar.current.date(
-            byAdding: .hour,
+            byAdding: .minute,
             value: 1,
             to: currentDate
         )!
@@ -53,6 +63,7 @@ struct Provider: TimelineProvider {
         completion(timeline)
     }
 }
+
 
 // MARK: - Widget Data
 
@@ -67,17 +78,33 @@ struct DaylightWidgetEntryView: View {
 
     var entry: Provider.Entry
 
-    private var daysRemaining: Int {
-        max(
-            0,
-            Calendar.current.dateComponents(
-                [.day],
-                from: Date(),
-                to: entry.targetDate
-            ).day ?? 0
+    private var timeRemaining: DateComponents {
+        guard entry.targetDate > entry.date else {
+            return DateComponents(day: 0, hour: 0, minute: 0)
+        }
+
+        return Calendar.current.dateComponents(
+            [.day, .hour, .minute],
+            from: entry.date,
+            to: entry.targetDate
         )
     }
 
+    private func countdownUnit(value: Int, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)")
+                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .contentTransition(.numericText())
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
     var body: some View {
 
         VStack(alignment: .leading, spacing: 8) {
@@ -87,20 +114,29 @@ struct DaylightWidgetEntryView: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
 
-            Text("\(daysRemaining)")
-                .font(.system(size: 48, weight: .bold, design: .rounded))
-                .contentTransition(.numericText())
+            HStack(spacing: 4) {
+                countdownUnit(
+                    value: timeRemaining.day ?? 0,
+                    label: "DAYS"
+                )
 
-            Text("DAYS LEFT")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                countdownUnit(
+                    value: timeRemaining.hour ?? 0,
+                    label: "HRS"
+                )
 
+                countdownUnit(
+                    value: timeRemaining.minute ?? 0,
+                    label: "MIN"
+                )
+            }
+            
             Spacer()
 
-            Text("New Year 🎆")
+            Text("KTU SA KONFERENCIJA")
                 .font(.headline)
 
-            Text(entry.targetDate, format: .dateTime.day().month(.wide).year())
+            Text(entry.targetDate, format: .dateTime.day().month(.wide).year().hour().minute())
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
