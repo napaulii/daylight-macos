@@ -1,15 +1,18 @@
 # macOS
 .DS_Store
 
-# Xcode user-specific data
-xcuserdata/
+# Xcode user data
+**/xcuserdata/
 *.xcuserstate
 *.xccheckout
 *.moved-aside
 
-# Build products
-build/
-DerivedData/
+# Xcode build and compilation caches
+**/DerivedData/
+**/Build/
+**/*.noindex/
+Daylight-*/
+SDKExplicitPrecompiledModules/
 
 # Swift Package Manager
 .build/
